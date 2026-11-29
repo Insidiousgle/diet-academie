@@ -68,6 +68,7 @@ h2{font-size:1.2rem;margin:0 0 6px}
 .univers{display:block;width:100%;text-align:left;border:0;border-radius:var(--rayon);padding:18px;margin-bottom:12px;color:#fff;box-shadow:var(--ombre);position:relative;overflow:hidden}
 .univers.pratique{background:linear-gradient(135deg,#E2553F,#EE7A4E)}
 .univers.sciences{background:linear-gradient(135deg,#1E8C86,#2BA59C)}
+.univers.alimentation{background:linear-gradient(135deg,#C46A1F,#DE8E35)}
 .univers .emoji{font-size:2.2rem;position:absolute;right:16px;top:12px;opacity:.9}
 .univers strong{font-size:1.3rem;display:block}
 .univers span{opacity:.92;font-size:.92rem;display:block;max-width:80%}
