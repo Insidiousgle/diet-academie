@@ -368,8 +368,8 @@ body.mode-classe{overflow:hidden}
 .tb-grille{border-collapse:collapse;font-size:.86rem;min-width:100%}
 .tb-grille:has(th:nth-child(5)){font-size:.74rem}
 .tb-grille:has(th:nth-child(5)) th,.tb-grille:has(th:nth-child(5)) td{padding:5px 5px}
-.tb-grille th{background:#1F4E9C;color:#fff;font-weight:800;padding:6px 8px;text-align:left;white-space:nowrap}
-.tb-grille td{padding:6px 8px;border-bottom:1px solid #E3E7EC;vertical-align:top}
+.tb-grille th{background:#1F4E9C;color:#fff;font-weight:800;padding:6px 8px;text-align:left;hyphens:auto;overflow-wrap:break-word}
+.tb-grille td{padding:6px 8px;border-bottom:1px solid #E3E7EC;vertical-align:top;hyphens:auto;overflow-wrap:anywhere}
 .tb-grille td:first-child{font-weight:800;color:#1F4E9C}
 .tb-grille tbody tr{opacity:0;transition:opacity .45s}
 .tb-grille tbody tr.visible{opacity:1}
