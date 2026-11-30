@@ -671,7 +671,7 @@ function vueClasse(id, depart) {
     persos = c.persos || {};
     var lec = c.lecons[inf.rang];
     if (!lec.classe) { location.replace('#/l/' + id); return; }
-    var etapes = lec.classe.slice();
+    var etapes = lec.classe.map(avecMontre);
     lec.questions.forEach(function (q, i) { etapes.push({ quiz: i }); });
     etapes.push({ fin: true });
     C = { cours: c, lecon: lec, etapes: etapes, i: 0, auto: !!etat.reglages.classeAuto, voix: !!etat.reglages.classeVoix, resultats: [], Q: null, minuteur: null, frappe: null };
@@ -683,6 +683,14 @@ function vueClasse(id, depart) {
     var d = Math.min(Math.max(+depart || 0, 0), etapes.length - 1);
     allerEtape(d, true);
   }).catch(erreurChargement);
+}
+// Une suite d'étapes (RANG) sans MONTRE explicite : on dévoile ses étapes une à une, juste après l'avoir dessinée.
+function avecMontre(e) {
+  var tab = e.tab || [];
+  if (!tab.some(function (a) { return a.t === 'rangees'; }) || tab.some(function (a) { return a.t === 'montre'; })) return e;
+  var t2 = [];
+  tab.forEach(function (a) { t2.push(a); if (a.t === 'rangees') a.items.forEach(function (_, k) { t2.push({ t: 'montre', n: k + 1 }); }); });
+  return Object.assign({}, e, { tab: t2 });
 }
 function tableauVide() { var t = $('#tableau'); t.innerHTML = ''; C.widget = null; C.derniere = null; }
 function ecrireTexte(el, txt, anime) {
