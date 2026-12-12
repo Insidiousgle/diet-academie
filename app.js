@@ -380,7 +380,7 @@ function pointDeReprise() {
   if (p && index.lecons[p.lecon]) {
     var L = index.lecons[p.lecon];
     if (!(etat.lecons[p.lecon] && etat.lecons[p.lecon].fait && p.fini)) {
-      return { lien: p.classe != null ? '#/classe/' + p.lecon + '/' + p.classe : '#/l/' + p.lecon + '/' + (p.ecran || 0), etiquette: '▶︎ Reprendre', titre: L.titre, sous: index.cours[L.cours].titre + ' · leçon ' + (L.rang + 1) + '/' + leconsDe(L.cours).length };
+      return { lien: p.classe != null ? '#/classe/' + p.lecon + '/' + p.classe + (p.mode ? '/' + p.mode : '') : '#/l/' + p.lecon + '/' + (p.ecran || 0), etiquette: '▶︎ Reprendre', titre: L.titre, sous: index.cours[L.cours].titre + ' · leçon ' + (L.rang + 1) + '/' + leconsDe(L.cours).length };
     }
     var suiv = prochaineLecon(L.cours);
     if (suiv) return { lien: lienLecon(suiv.id), etiquette: '▶︎ Leçon suivante', titre: suiv.titre, sous: index.cours[L.cours].titre + ' · leçon ' + (suiv.rang + 1) + '/' + leconsDe(L.cours).length };
@@ -428,6 +428,11 @@ function vueCours(id) {
     var ids = idsCours(co), h = '<div class="salut"><h1>' + esc(c.titre) + '</h1><div class="petit">' + nbFaites(ids) + ' / ' + ids.length + ' leçons · ' + esc(index.matieres[co.matiere].titre) + '</div>' + jauge(pct(ids)) + '</div>';
     var suiv = prochaineLecon(id);
     h += '<div class="actions-2" style="margin-bottom:14px">' + (suiv ? '<button type="button" class="btn" data-action="aller" data-vers="' + lienLecon(suiv.id) + '">▶︎ ' + (nbFaites(ids) ? 'Continuer' : 'Commencer') + '</button>' : '<button type="button" class="btn btn-vert" data-action="aller" data-vers="#/revisions">✓ Cours terminé</button>') + '<button type="button" class="btn btn-doux" data-action="aller" data-vers="#/ecoute/' + id + '">🎧 Écouter</button></div>';
+    var tTot = 0, tFait = 0, nFait = 0;
+    c.lecons.forEach(function (l) { var e = etat.lecons[l.id]; if (e && e.temps) { tTot += e.temps; if (e.fait) { tFait += e.temps; nFait++; } } });
+    if (tTot >= 60) h += '<div class="temps-cours">⏱ ' + duree(tTot) + ' passées sur ce cours' + (nFait ? ' · ≈ ' + duree(tFait / nFait) + ' par leçon terminée (' + Math.round(3600 * nFait / Math.max(tFait, 1)) + ' leçons/heure)' : '') + '</div>';
+    if (c.recap) h += '<button type="button" class="carte-cours recap-carte" data-action="aller" data-vers="#/recap/' + id + '"><b>🗺️ Schéma récapitulatif du chapitre</b><span class="petit">Tout le cours en un schéma · touche pour l\'ouvrir en grand</span></button>';
+    if (c.avant) h += '<details class="carte-cours avant-cours"' + (nbFaites(ids) ? '' : ' open') + '><summary><b>🧭 Avant de commencer</b></summary><ul>' + (c.avant.prerequis || []).map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul></details>';
     if (c.carte) {
       var k = c.carte;
       h += '<details class="carte-cours"' + (nbFaites(ids) ? '' : ' open') + '><summary><b>🗺️ La carte du cours</b></summary><div style="margin-top:12px"><div class="depart">🚩 <b>Départ</b> — ' + k.depart + '</div>';
@@ -438,7 +443,7 @@ function vueCours(id) {
     c.lecons.forEach(function (l, i) {
       if (l.fiche !== ficheCour) { ficheCour = l.fiche; h += '<div class="sous-titre">' + esc(l.fiche) + (l.ficheTitre ? ' · ' + esc(l.ficheTitre) : '') + '</div>'; }
       var e = etat.lecons[l.id] || {};
-      h += '<button type="button" class="ligne lecon-ligne' + (e.fait ? ' faite' : '') + (pos === l.id ? ' ici' : '') + '" data-action="aller" data-vers="#/' + (l.classe ? 'classe' : 'l') + '/' + l.id + '"><span class="num">' + (e.fait ? '✓' : i + 1) + '</span><span class="corps"><b>' + (l.classe ? '🎓 ' : '') + esc(l.titre) + (e.ecoute ? '<span class="badge-ecoute" title="Écoutée">🎧</span>' : '') + '</b><span class="petit">' + (l.questions.length) + ' question' + (l.questions.length > 1 ? 's' : '') + (l.revision && l.revision.length ? ' + ' + l.revision.length + ' en révision' : '') + '</span></span><span class="chevron">›</span></button>';
+      h += '<button type="button" class="ligne lecon-ligne' + (e.fait ? ' faite' : '') + (pos === l.id ? ' ici' : '') + '" data-action="aller" data-vers="#/' + (l.classe ? 'classe' : 'l') + '/' + l.id + '"><span class="num">' + (e.fait ? '✓' : i + 1) + '</span><span class="corps"><b>' + (l.classe ? '🎓 ' : '') + esc(l.titre) + (e.ecoute ? '<span class="badge-ecoute" title="Écoutée">🎧</span>' : '') + '</b><span class="petit">' + (l.explique ? '🔎 version détaillée · ' : '') + (l.questions.length) + ' question' + (l.questions.length > 1 ? 's' : '') + (l.revision && l.revision.length ? ' + ' + l.revision.length + ' en révision' : '') + (e.temps >= 30 ? ' · ⏱ ' + duree(e.temps) : '') + '</span></span><span class="chevron">›</span></button>';
     });
     vue.innerHTML = h;
   }).catch(erreurChargement);
@@ -586,7 +591,7 @@ function dessinerRevision() {
     h += '<div class="lecon-bas">';
     if (R.Q.juste && !R.libre) h += '<div class="actions-2"><button type="button" class="btn btn-doux" data-action="noter" data-g="4">😎 Facile</button><button type="button" class="btn" data-action="noter" data-g="3">Continuer</button></div>';
     else h += '<button type="button" class="btn btn-large" data-action="noter" data-g="' + (R.Q.juste ? 3 : 1) + '">Continuer</button>';
-    h += '<button type="button" class="lien-btn" data-action="aller" data-vers="#/' + (it.lecon.classe ? 'classe' : 'l') + '/' + it.lecon.id + '">Revoir la leçon « ' + esc(it.lecon.titre) + ' »</button></div>';
+    h += '<button type="button" class="lien-btn" data-action="aller" data-vers="#/' + (it.lecon.classe ? 'classe' : 'l') + '/' + it.lecon.id + (it.lecon.explique ? '/0/court' : '') + '">Revoir la leçon « ' + esc(it.lecon.titre) + ' »</button>' + (it.lecon.explique ? '<button type="button" class="lien-btn" data-action="aller" data-vers="#/classe/' + it.lecon.id + '/0/dev">🔎 Réexpliquer en détail</button>' : '') + '</div>';
   }
   vue.innerHTML = h;
 }
@@ -627,6 +632,8 @@ function vueReglages() {
   var h = '<div class="carte"><h2>📲 Changer d\'appareil</h2><p class="petit">Copie ton code ici, puis colle-le dans Diét\'Académie sur ton autre appareil. Ta progression (leçons, révisions, série) passe avec.</p><button type="button" class="btn btn-large" data-action="code-creer">Créer mon code de transfert</button><textarea id="code-sortie" readonly hidden aria-label="Ton code"></textarea><button type="button" class="btn btn-doux btn-large" data-action="code-copier" id="code-copier" hidden style="margin-top:8px">Copier le code</button></div>';
   h += '<div class="carte"><h2>📥 Récupérer ma progression</h2><p class="petit">Colle un code commençant par ' + PREFIXE + '. Attention : il remplace la progression de cet appareil.</p><textarea id="code-entree" aria-label="Code à coller" placeholder="' + PREFIXE + '…"></textarea><button type="button" class="btn btn-large" data-action="code-importer" style="margin-top:8px">Récupérer</button></div>';
   h += '<div class="carte"><h2>🎧 Lecture à voix haute</h2>' + (Voix.dispo ? '<label class="petit" for="vitesse">Vitesse : <b id="vitesse-val">' + etat.reglages.vitesse + '×</b></label><input type="range" id="vitesse" min="0.7" max="1.6" step="0.1" value="' + etat.reglages.vitesse + '"><label class="petit" for="voix" style="display:block;margin-top:10px">Voix</label><select id="voix"><option value="">Automatique</option>' + voix.map(function (v) { return '<option' + (v.name === etat.reglages.voix ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('') + '</select><button type="button" class="btn btn-doux btn-large" data-action="voix-test" style="margin-top:10px">Tester la voix</button>' : '<p class="petit">Pas disponible sur ce navigateur.</p>') + '</div>';
+  var nv = etat.reglages.niveau || 'tout';
+  h += '<div class="carte"><h2>🏷️ Cartes affichées dans les cours</h2><p class="petit">Chaque carte des cours de Sciences porte une étiquette : <b>Indispensable</b> (pour l\'examen), <b>Utile</b> (aide à comprendre), <b>Bonus</b> (culture). Choisis ce que tu veux voir.</p><select id="niveau"><option value="tout"' + (nv === 'tout' ? ' selected' : '') + '>Tout afficher</option><option value="sansbonus"' + (nv === 'sansbonus' ? ' selected' : '') + '>Sans les cartes Bonus</option><option value="indisp"' + (nv === 'indisp' ? ' selected' : '') + '>Seulement l\'Indispensable</option></select></div>';
   h += '<div class="carte"><h2>📲 Installer l\'appli</h2><p class="petit">Sur iPhone : bouton Partager → « Sur l\'écran d\'accueil ». Sur Android : menu ⋮ → « Installer l\'application ». Ensuite, elle marche même sans réseau.</p></div>';
   h += '<p class="petit" style="text-align:center">Diét\'Académie · sauvegarde « ' + CLE + ' »</p>';
   vue.innerHTML = h;
@@ -634,6 +641,8 @@ function vueReglages() {
   if (vit) vit.addEventListener('input', function () { etat.reglages.vitesse = +vit.value; $('#vitesse-val').textContent = vit.value + '×'; sauver(); });
   var sel = $('#voix');
   if (sel) sel.addEventListener('change', function () { etat.reglages.voix = sel.value; sauver(); });
+  var nsel = $('#niveau');
+  if (nsel) nsel.addEventListener('change', function () { etat.reglages.niveau = nsel.value; sauver(); toast('C\'est noté ✓'); });
 }
 
 function introuvable() { cadre('Diét\'Académie', '#/'); vue.innerHTML = '<div class="carte">Cette page n\'existe pas (ou plus). <button type="button" class="lien-btn" data-action="aller" data-vers="#/">Retour à l\'accueil</button></div>'; }
@@ -661,7 +670,7 @@ var PROF_SVG = '<div class="medaillon"><svg class="prof" viewBox="0 0 140 150" a
   '</g></svg></div>';
 var COUL_MARQUEUR = { bleu: '#1F4E9C', rouge: '#D33B2C', vert: '#2E8B57', noir: '#222' };
 
-function vueClasse(id, depart) {
+function vueClasse(id, depart, mode) {
   var inf = index.lecons[id]; if (!inf) return introuvable();
   var co = index.cours[inf.cours];
   cadre('🎓 ' + co.titre, '#/c/' + co.id, co.univers);
@@ -671,14 +680,31 @@ function vueClasse(id, depart) {
     persos = c.persos || {};
     var lec = c.lecons[inf.rang];
     if (!lec.classe) { location.replace('#/l/' + id); return; }
-    var etapes = lec.classe.map(avecMontre);
+    var dejaFait = !!(etat.lecons[lec.id] && etat.lecons[lec.id].fait);
+    var dev = !!(lec.explique && lec.explique.length) && (mode === 'dev' || (mode !== 'court' && !dejaFait));
+    var etapes = [];
+    if (dev) {
+      if (lec.rang === 0 && c.avant) etapes.push(etapeAvant(c));
+      lec.explique.forEach(function (e) { etapes.push(avecMontre(e)); });
+      lec.classe.forEach(function (e, k) {
+        var e2 = avecMontre(e);
+        if (k === 0) e2 = Object.assign({}, e2, { rub: 'L\'essentiel à retenir', tab: [{ t: 'efface' }].concat(e2.tab || []) });
+        etapes.push(e2);
+      });
+    } else etapes = lec.classe.map(avecMontre);
+    if (c.recap && lec.rang === c.lecons.length - 1) etapes.push(etapeRecap(c));
+    var niv = etat.reglages.niveau || 'tout';
+    if (niv !== 'tout') {
+      var filtrees = etapes.filter(function (e) { return !e.imp || e.imp === 'I' || (niv === 'sansbonus' && e.imp === 'U'); });
+      if (filtrees.length) etapes = filtrees;
+    }
     lec.questions.forEach(function (q, i) { etapes.push({ quiz: i }); });
     etapes.push({ fin: true });
-    C = { cours: c, lecon: lec, etapes: etapes, i: 0, auto: !!etat.reglages.classeAuto, voix: !!etat.reglages.classeVoix, resultats: [], Q: null, minuteur: null, frappe: null };
-    vue.innerHTML = '<div class="classe">' +
-      '<div class="tableau-cadre"><div class="tableau" id="tableau"></div><div class="rebord"><i></i><i class="r"></i><i class="v"></i></div></div>' +
+    C = { cours: c, lecon: lec, etapes: etapes, i: 0, mode: dev ? 'dev' : (lec.explique ? 'court' : ''), tDernier: Date.now(), auto: !!etat.reglages.classeAuto, voix: !!etat.reglages.classeVoix, resultats: [], Q: null, minuteur: null, frappe: null };
+    vue.innerHTML = '<div class="classe' + (dev ? ' dev' : '') + '">' +
+      '<div class="tableau-cadre">' + (C.mode === 'court' ? '<button type="button" class="reexpl" data-action="aller" data-vers="#/classe/' + lec.id + '/0/dev">🔎 Réexpliquer</button>' : '') + '<div class="tableau" id="tableau"></div><div class="rebord"><i></i><i class="r"></i><i class="v"></i></div></div>' +
       '<div class="estrade"><div class="prof-zone" id="prof-zone">' + PROF_SVG + '<div class="prof-nom">Céline</div></div><button type="button" class="bulle-prof" id="bulle" data-action="classe-suiv"><span id="bulle-txt"></span><span class="bulle-suite" id="bulle-suite">▾</span></button></div>' +
-      '<div class="classe-ctrl"><button type="button" class="icone-btn" data-action="classe-prec" aria-label="Revenir">↺</button><button type="button" class="icone-btn texte-btn" data-action="aller" data-vers="#/l/' + lec.id + '" aria-label="Version texte de la leçon" title="Version texte">📄</button><div class="points" id="points"></div><button type="button" class="ctrl-mini' + (C.auto ? ' actif' : '') + '" data-action="classe-auto" aria-pressed="' + C.auto + '">Auto</button><button type="button" class="btn" data-action="classe-suiv" id="btn-suiv">Suivant ›</button></div>' +
+      '<div class="classe-ctrl"><button type="button" class="icone-btn" data-action="classe-prec" aria-label="Revenir">↺</button><button type="button" class="icone-btn texte-btn" data-action="aller" data-vers="#/l/' + lec.id + '" aria-label="Version texte de la leçon" title="Version texte">📄</button><div class="points" id="points"></div>' + '<button type="button" class="ctrl-mini' + (C.auto ? ' actif' : '') + '" data-action="classe-auto" aria-pressed="' + C.auto + '">Auto</button><button type="button" class="btn" data-action="classe-suiv" id="btn-suiv">Suivant ›</button></div>' +
       '</div>';
     var d = Math.min(Math.max(+depart || 0, 0), etapes.length - 1);
     allerEtape(d, true);
@@ -749,6 +775,10 @@ function actionTableau(a, anime) {
       el = document.createElement('div'); el.className = 'tb-grille-boite';
       el.innerHTML = '<table class="tb-grille"><thead><tr>' + a.entetes.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + a.lignes.map(function (l, k) { return '<tr data-n="' + (k + 1) + '" class="' + (a.tout ? 'visible fixe' : '') + '">' + l.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
       t.appendChild(el); C.widget = el; C.derniere = a.tout ? el : (el.querySelector('thead') || el); return anime && a.tout ? 400 : 0;
+    case 'schema':
+      el = document.createElement('div'); el.className = 'tb-schema' + (anime ? ' apparait' : '');
+      el.innerHTML = a.svg + (a.legende ? '<div class="tb-schema-leg">' + a.legende + '</div>' : '');
+      t.appendChild(el); C.derniere = el; return anime ? 600 : 0;
     case 'montre':
       if (!C.widget) return 0;
       C.widget.querySelectorAll('.ici').forEach(function (x) { x.classList.remove('ici'); });
@@ -775,6 +805,7 @@ function allerEtape(i, reconstruire) {
   (C.ecritures || []).forEach(function (f) { f(); });
   C.ecritures = [];
   if (C.frappe) { clearInterval(C.frappe); C.frappe = null; }
+  compterTemps();
   C.i = i; C.Q = null; C.phaseFin = false;
   if (reconstruire) {
     tableauVide();
@@ -782,8 +813,8 @@ function allerEtape(i, reconstruire) {
   }
   var e = C.etapes[i];
   $('#points').innerHTML = C.etapes.map(function (_, k) { return '<i class="' + (k < i ? 'fait' : k === i ? 'ici' : '') + '"></i>'; }).join('');
-  history.replaceState(null, '', '#/classe/' + C.lecon.id + '/' + i);
-  etat.pos = { lecon: C.lecon.id, ecran: 0, fini: false, classe: i }; sauver();
+  history.replaceState(null, '', '#/classe/' + C.lecon.id + '/' + i + (C.mode ? '/' + C.mode : ''));
+  etat.pos = { lecon: C.lecon.id, ecran: 0, fini: false, classe: i, mode: C.mode || '' }; sauver();
   var dit, btn = $('#btn-suiv');
   btn.hidden = false; btn.textContent = 'Suivant ›';
   if (e.quiz != null) {
@@ -822,8 +853,41 @@ function allerEtape(i, reconstruire) {
     voirDerniere();
     C.minuteurBoard = setTimeout(suivante, Math.max(d, 300) + 250);
   })();
-  parlerProf(e.dit, e.humeur || (actions2.length ? 'pointe' : ''));
+  parlerProf(etiquettes(e) + e.dit, e.humeur || (actions2.length ? 'pointe' : ''));
 }
+var IMPORTANCE = { I: ['imp-i', 'Indispensable'], U: ['imp-u', 'Utile'], B: ['imp-b', 'Bonus'] };
+function etiquettes(e) {
+  return (e.imp && IMPORTANCE[e.imp] ? '<span class="imp ' + IMPORTANCE[e.imp][0] + '">' + IMPORTANCE[e.imp][1] + '</span>' : '') + (e.rub ? '<span class="rub">' + e.rub + '</span>' : '') + (e.imp || e.rub ? '<br>' : '');
+}
+function etapeRecap(c) {
+  return { rub: 'Schéma récapitulatif', imp: 'I', dit: c.recap.dit || 'Pour finir, le schéma qui résume tout le chapitre. Garde-le en tête : tu le retrouves à tout moment sur la page du cours.', tab: [{ t: 'efface' }, { t: 'schema', svg: c.recap.svg, legende: c.recap.legende }] };
+}
+function vueRecap(id) {
+  var co = index.cours[id]; if (!co) return introuvable();
+  cadre('🗺️ ' + co.titre, '#/c/' + id, co.univers);
+  vue.innerHTML = '<p class="petit">Chargement…</p>';
+  chargerCours(id).then(function (c) {
+    if (!c.recap) return introuvable();
+    vue.innerHTML = '<div class="recap-page"><h1>Schéma récapitulatif</h1><div class="recap-zoom" id="recap-zoom">' + c.recap.svg + '</div>' + (c.recap.legende ? '<p class="petit">' + c.recap.legende + '</p>' : '') + '<div class="actions-2"><button type="button" class="btn btn-doux" data-action="recap-zoom">🔍 Agrandir / réduire</button><button type="button" class="btn" data-action="aller" data-vers="#/c/' + id + '">Retour au cours</button></div></div>';
+  }).catch(erreurChargement);
+}
+// Écran « Avant de commencer » (prérequis + carte du cours), au début de la 1re leçon en version développée
+function etapeAvant(c) {
+  var tab = [{ t: 'titre', x: 'Avant de commencer' }];
+  (c.avant.prerequis || []).forEach(function (p) { tab.push({ t: 'ligne', x: p, c: 'bleu', puce: '•' }); });
+  if (c.carte) tab.push({ t: 'grille', entetes: ['Étape', 'Ce que tu vas voir'], lignes: c.carte.etapes.map(function (e, k) { return [(k + 1) + '. ' + e.titre, e.mots]; }), tout: true });
+  return { rub: 'Avant de commencer', dit: c.avant.dit || 'Avant de commencer, quelques rappels utiles, et la carte du cours.', tab: tab };
+}
+// Temps passé : on ajoute le temps écoulé depuis le dernier geste (plafonné à 4 min, rien si l'appli est cachée)
+function compterTemps() {
+  if (!C || !C.lecon) return;
+  var n = Date.now(), d = n - (C.tDernier || n); C.tDernier = n;
+  if (document.hidden || d <= 0) return;
+  var e = etat.lecons[C.lecon.id] = etat.lecons[C.lecon.id] || {};
+  e.temps = Math.round((e.temps || 0) + Math.min(d, 240000) / 1000);
+}
+document.addEventListener('visibilitychange', function () { if (!C) return; if (document.hidden) { compterTemps(); sauver(); } else C.tDernier = Date.now(); });
+function duree(sec) { var m = Math.round(sec / 60); if (m < 60) return m + ' min'; return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); }
 function parlerProf(txt, h) {
   var b = $('#bulle-txt'), suite = $('#bulle-suite'); if (!b) return;
   humeur((h || '') + ' en-parole');
@@ -890,6 +954,7 @@ vue.addEventListener('click', function (ev) {
       R.i++; if (R.i < R.items.length) R.Q = preparerQuestion(R.items[R.i].q);
       window.scrollTo(0, 0); dessinerRevision(); return;
     case 'revisions-encore': vueRevisions(false); return;
+    case 'recap-zoom': var z = $('#recap-zoom'); if (z) z.classList.toggle('grand'); return;
     case 'ecoute-play': if (E.joue) { Voix.arreter(); E.joue = false; dessinerEcoute(); } else jouerEcoute(); return;
     case 'ecoute-prec': case 'ecoute-suiv':
       var enLecture = E.joue; Voix.arreter();
@@ -937,7 +1002,7 @@ function route() {
   if (E) { E.joue = false; }
   var p = (location.hash.slice(1) || '/').split('/').filter(Boolean);
   if (p[0] !== 'l' && L) { L.ecoute = false; }
-  if (C) { clearTimeout(C.minuteur); clearTimeout(C.minuteurBoard); if (C.frappe) clearInterval(C.frappe); (C.ecritures || []).forEach(function (f) { f(); }); C = null; }
+  if (C) { compterTemps(); sauver(); clearTimeout(C.minuteur); clearTimeout(C.minuteurBoard); if (C.frappe) clearInterval(C.frappe); (C.ecritures || []).forEach(function (f) { f(); }); C = null; }
   switch (p[0]) {
     case undefined: return vueAccueil();
     case 'u': return vueUnivers(p[1]);
@@ -945,7 +1010,8 @@ function route() {
     case 'c': return vueCours(p[1]);
     case 'l': return vueLecon(p[1], p[2]);
     case 'ecoute': return vueEcoute(p[1], p[2]);
-    case 'classe': return vueClasse(p[1], p[2]);
+    case 'classe': return vueClasse(p[1], p[2], p[3]);
+    case 'recap': return vueRecap(p[1]);
     case 'revisions': return vueRevisions(p[1] === 'libre');
     case 'reglages': return vueReglages();
   }

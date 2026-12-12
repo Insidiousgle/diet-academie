@@ -363,7 +363,7 @@ body.mode-classe{overflow:hidden}
 }
 
 /* Biochimie : équations et tableaux au tableau */
-.tb-ligne.eq{display:block;width:auto;max-width:none;margin:10px 0;padding:9px 12px;background:#F2F5F9;border-left:4px solid #1F4E9C;border-radius:8px;font-weight:800;font-size:.95rem;color:#1F4E9C!important;overflow-x:auto;white-space:nowrap}
+.tb-ligne.eq{display:block;width:auto;max-width:none;margin:10px 0;padding:9px 12px;background:#F2F5F9;border-left:4px solid #1F4E9C;border-radius:8px;font-weight:800;font-size:.95rem;color:#1F4E9C!important;overflow-x:auto;white-space:normal}
 .tb-ligne.eq.apparait{animation:apparait .45s}
 .tb-grille-boite{overflow-x:auto;margin:8px 0}
 .tb-grille{border-collapse:collapse;font-size:.86rem;min-width:100%}
@@ -376,3 +376,31 @@ body.mode-classe{overflow:hidden}
 .tb-grille tbody tr.visible{opacity:1}
 .tb-grille tbody tr.fixe{transition:none}
 .tb-grille tbody tr.ici td{background:rgba(242,179,61,.18)}
+
+/* Version développée des leçons de Sciences */
+.rub,.imp{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.02em;border-radius:6px;padding:1px 7px;margin:0 4px 3px 0;vertical-align:1px;text-transform:uppercase}
+.rub{background:#1F4E9C;color:#fff}
+.imp-i{background:#D33B2C;color:#fff}
+.imp-u{background:#fff;color:#1F4E9C;box-shadow:inset 0 0 0 1.5px #1F4E9C}
+.imp-b{background:#ECE8E4;color:#7A6E66}
+.tb-schema{margin:8px 0;background:#fff;border:2px solid #E3E8F0;border-radius:12px;padding:8px}
+.tb-schema svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.tb-schema-leg{font-size:.8rem;color:#7A6E66;font-weight:700;text-align:center;margin-top:4px}
+.tb-schema.apparait{animation:apparait .5s}
+.reexpl{position:absolute;top:-14px;right:10px;z-index:3;background:#1F4E9C;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-weight:800;font-size:.82rem;box-shadow:0 3px 8px rgba(31,78,156,.3)}
+.temps-cours{font-size:.88rem;font-weight:700;color:var(--doux);margin:-4px 0 12px}
+.avant-cours ul{margin:10px 0 0;padding-left:20px;font-size:.93rem}
+.avant-cours li{margin:4px 0}
+@media (max-width:759px),(max-width:979px) and (orientation:portrait){
+  .classe.dev .medaillon{width:60px;height:60px}
+  .classe.dev .prof{width:60px}
+  .classe.dev .prof-nom{font-size:.65rem}
+  .classe.dev .bulle-prof{max-height:50vh;min-height:150px;font-size:.95rem;line-height:1.42;margin-bottom:8px}
+}
+.recap-carte{display:block;width:100%;text-align:left;border:2px solid #1F4E9C;background:#E8EEF8}
+.recap-carte .petit{display:block;margin-top:2px}
+.recap-page h1{font-size:1.3rem;margin:4px 0 10px}
+.recap-zoom{background:#fff;border-radius:14px;padding:6px;box-shadow:var(--ombre);overflow:auto;margin-bottom:10px}
+.recap-zoom svg{display:block;width:100%;height:auto}
+.recap-zoom.grand svg{width:200%}
+.tb-schema.recap svg{max-width:none}
