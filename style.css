@@ -330,7 +330,7 @@ body.mode-classe{overflow:hidden}
 .prof-zone.pointe .medaillon{transform:rotate(-4deg)}
 .prof-zone.reflechit .tete{transform-box:view-box;transform-origin:70px 110px;transform:rotate(-5deg);transition:transform .3s}
 .prof-zone.reflechit .sourcils{transform:translateY(-1.5px)}
-.bulle-prof{flex:1;position:relative;text-align:left;background:#fff;border:0;border-radius:20px 20px 20px 6px;padding:13px 30px 13px 15px;box-shadow:var(--ombre);min-height:96px;max-height:30vh;overflow-y:auto;font-size:.98rem;font-weight:600;line-height:1.45;margin-bottom:20px}
+.bulle-prof{flex:1;position:relative;text-align:left;background:#fff;border:0;border-radius:20px 20px 20px 6px;padding:13px 30px 13px 15px;box-shadow:var(--ombre);min-height:96px;max-height:30vh;overflow-y:auto;font-size:1.13rem;font-weight:600;line-height:1.45;margin-bottom:20px}
 .bulle-prof b{font-weight:900}
 .bulle-suite{position:absolute;right:10px;bottom:6px;color:var(--accent);font-size:1.1rem;animation:rebond .8s infinite}
 @keyframes rebond{50%{transform:translateY(3px)}}
@@ -395,7 +395,7 @@ body.mode-classe{overflow:hidden}
   .classe.dev .medaillon{width:60px;height:60px}
   .classe.dev .prof{width:60px}
   .classe.dev .prof-nom{font-size:.65rem}
-  .classe.dev .bulle-prof{max-height:50vh;min-height:150px;font-size:.95rem;line-height:1.42;margin-bottom:8px}
+  .classe.dev .bulle-prof{max-height:50vh;min-height:150px;font-size:1.09rem;line-height:1.42;margin-bottom:8px}
 }
 .recap-carte{display:block;width:100%;text-align:left;border:2px solid #1F4E9C;background:#E8EEF8}
 .recap-carte .petit{display:block;margin-top:2px}
